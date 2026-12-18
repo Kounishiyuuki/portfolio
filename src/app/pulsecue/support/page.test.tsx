@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import PulseCueSupportPage from "@/app/pulsecue/support/page";
-import { siteConfig } from "@/lib/site-config";
+import { pulseCueSupportEmail } from "@/lib/pulsecue-data";
 
 describe("PulseCueSupportPage", () => {
   it("renders the support heading, topics, and account deletion steps", () => {
@@ -12,7 +12,7 @@ describe("PulseCueSupportPage", () => {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
     expect(
-      screen.getByText("Pulse Cueアカウントは、アプリ内の「設定 → アカウント → アカウントを削除」から削除できます。")
+      screen.getByText("Pulse Cueアカウントは、アプリ内の「マイページ → アカウント → アカウントを削除」（バージョン 1.0 では「設定 → アカウント → アカウントを削除」）から削除できます。")
     ).toBeInTheDocument();
   });
 
@@ -21,7 +21,7 @@ describe("PulseCueSupportPage", () => {
 
     expect(screen.getByRole("link", { name: "メールで問い合わせる" })).toHaveAttribute(
       "href",
-      expect.stringContaining(`mailto:${siteConfig.email}`)
+      expect.stringContaining(`mailto:${pulseCueSupportEmail}`)
     );
     expect(screen.getByRole("link", { name: /プライバシーポリシー/ })).toHaveAttribute("href", "/pulsecue/privacy");
   });
