@@ -12,7 +12,7 @@ describe("PulseCueSupportPage", () => {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
     expect(
-      screen.getByText("Pulse Cueアカウントは、アプリ内の「マイページ → アカウント → アカウントを削除」から削除できます。")
+      screen.getByText("Pulse Cueアカウントは、アプリ内の「マイページ → アカウント → アカウントを削除」（バージョン 1.0 では「設定 → アカウント → アカウントを削除」）から削除できます。")
     ).toBeInTheDocument();
   });
 

@@ -10,7 +10,7 @@ describe("PulseCuePrivacyPage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Pulse Cue プライバシーポリシー" })
     ).toBeInTheDocument();
-    expect(screen.getByText("制定日: 2026年10月30日")).toBeInTheDocument();
+    expect(screen.getByText("制定日: 2026年10月30日 / 改定日: 2026年12月18日")).toBeInTheDocument();
     expect(screen.getByText("HealthKit へのデータの書き込みは行いません。")).toBeInTheDocument();
     expect(screen.getByText(/Open Food Facts へ Pulse Cue のアカウントIDやメールアドレスは送信しません/)).toBeInTheDocument();
     expect(screen.getByText(/マイページ → アカウント → アカウントを削除/)).toBeInTheDocument();

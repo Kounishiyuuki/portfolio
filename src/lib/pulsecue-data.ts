@@ -18,12 +18,12 @@ export const pulseCueSupportMailtoHref = createMailtoHref(pulseCueSupportEmail, 
 });
 
 export const pulseCueAccountDeletionText =
-  "Pulse Cueアカウントは、アプリ内の「マイページ → アカウント → アカウントを削除」から削除できます。";
+  "Pulse Cueアカウントは、アプリ内の「マイページ → アカウント → アカウントを削除」（バージョン 1.0 では「設定 → アカウント → アカウントを削除」）から削除できます。";
 
 export const pulseCuePrivacyEffectiveDate = "2026年10月30日";
 
 // Set to the publication date (e.g. "2026年12月20日") when the revised policy goes live; null hides the line.
-export const pulseCuePrivacyRevisedDate: string | null = null;
+export const pulseCuePrivacyRevisedDate: string | null = "2026年12月18日";
 
 export const pulseCueSupportSections: readonly PulseCueSection[] = [
   {
@@ -109,7 +109,7 @@ export const pulseCuePrivacySections: readonly PulseCueSection[] = [
   {
     title: "7. 位置情報",
     paragraphs: [
-      "位置情報は、許可した場合に「近くのジム」を探すときだけ、Apple マップ（MapKit）の検索範囲の中心として使います（約 100 m の精度、1 回だけ取得）。Pulse Cue のサーバーには送らず、端末にも保存しません。登録したジムは、名前と、入力した場合は公式サイトの URL だけを保存します。",
+      "位置情報は、許可した場合に「近くのジム」を探すときだけ、Apple マップ（MapKit）の検索範囲の中心として使います（約 100 m の精度、1 回だけ取得）。現在地と検索語は検索のために Apple のサービスへ送られ、Apple のプライバシーポリシーに従って扱われます。Pulse Cue のサーバーには送らず、端末にも保存しません。登録したジムは、名前と、入力した場合は公式サイトの URL だけを保存します。",
     ],
   },
   {
