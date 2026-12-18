@@ -24,7 +24,7 @@ export function AppStoreBadge({ appName, url, size = "md", className }: AppStore
       rel="noopener noreferrer"
       aria-label={`${appName}をApp Storeでダウンロード（新しいタブで開く）`}
       className={cn(
-        "inline-flex w-fit shrink-0 rounded-[0.6rem] transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+        "inline-flex w-fit shrink-0 rounded-[0.6rem] transition-opacity duration-200 hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
         className
       )}
     >
