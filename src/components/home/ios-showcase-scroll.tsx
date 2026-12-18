@@ -51,10 +51,17 @@ export function buildShowcaseTimeline(count: number) {
 
 type ShowcaseTimeline = ReturnType<typeof buildShowcaseTimeline>;
 
+// Smallest viewport height (px) at which the pinned stage was verified to fit without clipping.
+const minAnimatedHeight = 640;
+
 export function IosShowcaseScroll() {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion || iosShowcaseProjects.length < 2) {
+  // The pinned stage needs the phone, the copy and the App Store badge on one screen. Short screens
+  // (landscape phones, small phones) get the static layout, so the badge is never pushed off-screen.
+  const isTooShort = useMediaQuery(`(max-height: ${minAnimatedHeight - 1}px)`);
+
+  if (prefersReducedMotion || isTooShort || iosShowcaseProjects.length < 2) {
     return <IosShowcaseStatic />;
   }
 
@@ -62,7 +69,7 @@ export function IosShowcaseScroll() {
 }
 
 function AnimatedShowcase({ projects }: { projects: readonly IosShowcaseProject[] }) {
-  const isCompact = useIsCompactViewport();
+  const isCompact = useMediaQuery("(max-width: 767px)");
   const sectionRef = useRef<HTMLElement>(null);
   const timeline = buildShowcaseTimeline(projects.length);
   const { scrollYProgress } = useScroll({
@@ -85,7 +92,13 @@ function AnimatedShowcase({ projects }: { projects: readonly IosShowcaseProject[
           <IosShowcaseIntro id="ios-showcase-title" />
           <div className="relative min-h-[12.5rem] md:min-h-[15.5rem]">
             {projects.map((project, index) => (
-              <ShowcaseStep key={project.slug} progress={progress} index={index} timeline={timeline}>
+              <ShowcaseStep
+                key={project.slug}
+                progress={progress}
+                index={index}
+                timeline={timeline}
+                onFocusProject={() => scrollToProject(sectionRef.current, index, projects.length)}
+              >
                 <IosShowcaseCopy project={project} />
               </ShowcaseStep>
             ))}
@@ -122,15 +135,28 @@ function stepKeyframes(index: number, timeline: ShowcaseTimeline, lead: number, 
   return { input, visible };
 }
 
+// Brings a project's slice of the scroll into view, so a link reached with the keyboard is visible.
+function scrollToProject(section: HTMLElement | null, index: number, count: number) {
+  if (!section) {
+    return;
+  }
+
+  const travel = section.offsetHeight - window.innerHeight;
+  const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: sectionTop + travel * ((index + 0.5) / count) });
+}
+
 function ShowcaseStep({
   progress,
   index,
   timeline,
+  onFocusProject,
   children,
 }: {
   progress: MotionValue<number>;
   index: number;
   timeline: ShowcaseTimeline;
+  onFocusProject: () => void;
   children: ReactNode;
 }) {
   const { input, visible } = stepKeyframes(index, timeline, timeline.copyLead, timeline.copyTrail);
@@ -138,14 +164,15 @@ function ShowcaseStep({
   // Incoming copy rises into place and outgoing copy lifts away, in both scroll directions.
   const offsets = visible.map((value, point) => (value === 1 ? 0 : point === 0 ? 12 : -12));
   const y = useTransform(progress, input, offsets);
-  // Hidden copy must not be read out or receive pointer events while it is faded away.
-  const visibility = useTransform(opacity, (value) => (value < 0.05 ? "hidden" : "visible"));
+  // Faded copy stays focusable (Tab scrolls its project into view) but must not catch clicks
+  // meant for the visible copy stacked on the same spot.
+  const pointerEvents = useTransform(opacity, (value) => (value < 0.05 ? "none" : "auto"));
   // Blurring the fading copy keeps the brief overlap from reading as doubled text.
   const blur = useTransform(opacity, [0, 1], [6, 0]);
   const filter = useMotionTemplate`blur(${blur}px)`;
 
   return (
-    <motion.div className="absolute inset-x-0 top-0" style={{ opacity, y, visibility, filter }}>
+    <motion.div className="absolute inset-x-0 top-0" style={{ opacity, y, pointerEvents, filter }} onFocus={onFocusProject}>
       {children}
     </motion.div>
   );
@@ -228,16 +255,17 @@ function PhoneModel({
   );
 }
 
-function useIsCompactViewport() {
-  const [isCompact, setIsCompact] = useState(false);
+function useMediaQuery(query: string) {
+  // This module only renders on the client, so the first render can already use the real answer.
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
 
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsCompact(query.matches);
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
     update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, [query]);
 
-  return isCompact;
+  return matches;
 }

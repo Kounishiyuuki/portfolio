@@ -96,8 +96,15 @@ export function IosShowcaseCopy({ project }: { project: IosShowcaseProject }) {
   );
 }
 
-export function IosShowcaseScreen({ project }: { project: IosShowcaseProject }) {
-  return <Image src={project.screen} alt="" fill sizes="18rem" className="object-cover object-top" />;
+// Defaults match the animated phone's width (--phone-w): about 11rem on phones, 16-17.5rem from md up.
+export function IosShowcaseScreen({
+  project,
+  sizes = "(min-width: 1024px) 17.5rem, (min-width: 768px) 16rem, 11rem",
+}: {
+  project: IosShowcaseProject;
+  sizes?: string;
+}) {
+  return <Image src={project.screen} alt="" fill sizes={sizes} className="object-cover object-top" />;
 }
 
 // Used while the animated version loads, when motion is reduced, and as the no-JS output.
@@ -109,7 +116,7 @@ export function IosShowcaseStatic() {
         {iosShowcaseProjects.map((project) => (
           <div key={project.slug} className="flex items-center gap-5">
             <div className="relative aspect-[640/1390] w-28 shrink-0 overflow-hidden rounded-[1.4rem] border-[5px] border-neutral-900 bg-neutral-900 shadow-[0_16px_32px_rgba(0,0,0,0.14)] md:w-32">
-              <IosShowcaseScreen project={project} />
+              <IosShowcaseScreen project={project} sizes="(min-width: 768px) 8rem, 7rem" />
             </div>
             <IosShowcaseCopy project={project} />
           </div>
