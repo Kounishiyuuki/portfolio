@@ -38,8 +38,15 @@ export type ProjectItem = {
   screenshots?: readonly {
     src: string;
     alt: string;
+    // Where the image comes from, shown as its caption label (defaults to a repository asset).
+    source?: string;
   }[];
   status: string;
+  // Set only for apps that can be downloaded right now; the URL must be the official listing
+  // whose app name and seller were checked against the App Store.
+  appStore?: {
+    url: string;
+  };
   // Keeps unfinished work out of `features` so the detail page never reads as shipped.
   roadmap?: {
     inProgress: readonly string[];
@@ -100,35 +107,83 @@ export const projectItems = [
   {
     title: "PulseCue",
     slug: "pulsecue-ios",
-    summary: "トレーニングの実行と日々の健康記録をつなぐiOSアプリ",
+    summary: "ジムの設備に合わせたプランから、トレーニングの実行・食事の記録までをつなぐiOSアプリ",
     category: "iOS / Health",
     kind: "個人制作",
     year: "2026",
-    description: "ワークアウトの進行、食事・栄養・睡眠・体重の記録をまとめたiOSアプリです。記録はSwiftDataで端末内に保存するローカルファースト構成で、アカウント単位の同期は基盤を段階的に整備している段階です。",
-    role: "個人開発として、SwiftUIでの画面設計と実装、SwiftDataの永続化とスキーマ移行、ワークアウトの状態管理、サインインと同期基盤の設計・テストに取り組んでいます。",
-    focus: "運動中の操作負荷を下げながら、記録の継続性とデータの安全な扱いを両立すること",
-    tags: ["iOS", "Swift", "SwiftUI", "SwiftData", "Health"],
-    techStack: ["Swift", "SwiftUI", "SwiftData", "Vision", "AVFoundation"],
-    features: ["Now / Rest / Nextのワークアウト実行画面", "ルーティン管理と運動履歴の確認", "食事・栄養・睡眠・体重の記録と目標との差分の可視化", "バーコード商品照会・栄養表示OCRからの入力補助（確認してから保存）", "ワークアウト記録のアカウント別所有と同期キューのローカル基盤"],
-    focusPoints: ["運動中でも迷わず操作できるNative-firstの画面設計", "入力候補を確認してから保存するデータ処理", "ローカルの記録とアカウント別同期の責務分離"],
-    learned: ["SwiftUIの状態管理とApple標準UIの使い分け", "SwiftDataの移行とアカウント別データ保護", "運動・栄養フローのテストとアクセシビリティ改善"],
-    highlightPoints: ["SwiftUI / SwiftData", "ワークアウト体験", "データ分離・同期基盤"],
+    description: "My Gymに登録したマシンから週次プランを組み立て、Runner画面でワークアウトを進め、食事・栄養・睡眠・体重を記録できるiOSアプリです。2026年11月にApp Storeで公開しました。ゲストのままでも使え、AppleまたはGoogleのアカウントでも利用できます。",
+    role: "個人開発として、企画、SwiftUIでの画面設計と実装、SwiftDataの永続化と移行、Cloudflare WorkersによるAPIと認証、App Store公開までの準備に取り組みました。",
+    focus: "運動中の操作負荷を下げながら、記録の継続性と健康データの安全な扱いを両立すること",
+    tags: ["iOS", "SwiftUI", "SwiftData", "Cloudflare Workers", "Health"],
+    techStack: ["Swift", "SwiftUI", "SwiftData", "HealthKit（読み取りのみ）", "ActivityKit", "Vision", "AVFoundation", "Cloudflare Workers", "TypeScript", "Hono", "D1"],
+    features: ["My Gymの設備・目標・分割法・日数に合わせた週次プランの作成（確認してから保存）", "セット数・前回の記録・次の種目を1画面にまとめたRunnerと休憩タイマー", "食事・カロリー・たんぱく質の記録とバーコードからの商品情報参照", "週ごとの回数・セット数・運動時間と、種目ごとの前回との比較", "HealthKitからの体重・睡眠の読み取りによる入力補助（書き込みは行わない）", "ゲスト利用と、Apple・Googleによるアカウント利用"],
+    focusPoints: ["運動中でも迷わず操作できるNative-firstのRunner設計", "推定や照会の結果を候補として見せ、確認してから保存するデータ処理", "端末内の記録とアカウント別データの責務分離、公開前のプライバシー申告の整理"],
+    learned: ["SwiftUIの状態管理とApple標準UIの使い分け", "SwiftDataの移行とアカウント別データ保護", "App Store公開に必要な審査情報・プライバシー対応の進め方"],
+    highlightPoints: ["SwiftUI / SwiftData", "Runner・週次プラン", "Cloudflare Workers API"],
     visual: "ring",
     href: "/projects/pulsecue-ios",
     ctaLabel: "詳細を見る",
     githubUrl: "https://github.com/Kounishiyuuki/pulsecue-ios",
     githubLabel: "GitHubを見る",
-    coverAlt: "PulseCueの画面キャプチャは未追加のため、カード内ではアプリアイコンを表示",
+    coverImage: "/images/projects/pulsecue/store-03-runner.jpg",
+    coverAlt: "PulseCueのApp Storeスクリーンショット：セットに集中できるRunner画面",
     appIcon: { src: "/images/projects/pulsecue/icon.png", alt: "PulseCueのアプリアイコン" },
-    status: "継続開発中",
+    screenshots: [
+      { src: "/images/projects/pulsecue/store-01-home.jpg", alt: "PulseCueのApp Storeスクリーンショット：今日のトレーニングと栄養", source: "App Store" },
+      { src: "/images/projects/pulsecue/store-02-weekly-plan.jpg", alt: "PulseCueのApp Storeスクリーンショット：週次プラン", source: "App Store" },
+      { src: "/images/projects/pulsecue/store-04-nutrition.jpg", alt: "PulseCueのApp Storeスクリーンショット：食事と栄養の記録", source: "App Store" },
+      { src: "/images/projects/pulsecue/store-05-progress.jpg", alt: "PulseCueのApp Storeスクリーンショット：続けた変化の振り返り", source: "App Store" },
+      { src: "/images/projects/pulsecue/store-06-my-gym.jpg", alt: "PulseCueのApp Storeスクリーンショット：My Gymの登録", source: "App Store" },
+    ],
+    status: "App Store公開中",
+    appStore: { url: "https://apps.apple.com/jp/app/pulse-cue/id6827976006" },
     roadmap: {
-      inProgress: ["サインインとサーバー同期クライアントの接続", "HealthKitからの読み取りによる入力補助（書き込みは行わない方針）"],
-      planned: ["写真からの栄養推定（現在はモックの候補フローのみ）"],
+      inProgress: ["公開後の改善に向けたリリース準備（プライバシー申告の見直し、通知テストの安定化、iOS CIの整備）"],
+      planned: ["写真からの栄養推定（現在はモックの候補フローのみで、公開版には含めていない）"],
     },
     featured: true,
     filterIds: ["mobile"],
     filterHints: ["Mobile", "iOS"],
     showcase: { eyebrow: "iOS Application", accent: "from-neutral-950/22 via-neutral-500/10 to-transparent", layout: "featured", visual: "orb", className: "xl:col-span-5" },
+  },
+  {
+    title: "Tsurimeguri（つりめぐり）",
+    slug: "tsurimeguri",
+    summary: "8つの水辺で300種の魚を集める、iPhone・iPad向けの釣りゲーム",
+    category: "iOS / Game",
+    kind: "個人制作",
+    year: "2026",
+    description: "投げる・待つ・ゲージに合わせて引き上げるというシンプルな操作で、時間帯と天気で変わる300種の魚を図鑑に集めるiPhone・iPad向けの釣りゲームです。2026年12月にApp Storeで公開し、現在はv1.2を配信しています。",
+    role: "個人開発として、企画、ゲームデザインと数値設計、Swift・SwiftUIでの実装、保存とiCloudバックアップの設計、広告・購入の組み込み、テストとApp Store公開までを担当しています。",
+    focus: "のんびり遊べる手触りと長く続く収集・成長を、データを失わない保存設計と検証可能なゲームバランスで支えること",
+    tags: ["iOS", "iPadOS", "Swift", "SwiftUI", "Game"],
+    techStack: ["Swift 6（Strict Concurrency）", "SwiftUI", "Swift Package", "XcodeGen", "CloudKit", "StoreKit 2", "GameKit", "Google Mobile Ads（UMP）", "AppTrackingTransparency"],
+    features: ["投げる→食いつき→タイミングゲージで引き上げる釣り（PERFECT・GOOD・MISS）", "8つの釣り場、現実の60分＝ゲーム内24時間、4つの時間帯と5種類の天気", "6段階のレアリティを持つ300種の魚と図鑑、大きさの記録", "上限のないレベルと称号、売却・餌・竿による成長", "iCloudバックアップと復元（任意・ログイン不要）", "控えめな広告と、買い切りの広告削除", "Dynamic Type・VoiceOver・視差効果を減らす設定とiPadの2列レイアウト"],
+    focusPoints: ["ゲームのルールをUI・広告・Appleのサービスに依存しないCoreに分け、単体テストで検証できる構成", "1つの取引（釣果・売却・購入）を1回の原子的な書き込みにし、強制終了でも進行を失わない保存設計", "経済・成長をシミュレーションで測ってからレベル曲線や確率を決めるバランス調整", "新しい版のセーブを古い版が書き換えない版管理と、iCloudバックアップの版ごとの分離"],
+    learned: ["ゲームデザインと数値設計をドキュメントとシミュレーションで説明できる形にすること", "ローカル保存・移行・バックアップを壊さずに機能を追加する進め方", "広告・購入・プライバシー対応を含むApp Storeでの継続的なリリース"],
+    highlightPoints: ["Swift 6 / SwiftUI", "300種の収集と成長", "保存設計・バランス検証"],
+    visual: "ring",
+    href: "/projects/tsurimeguri",
+    ctaLabel: "詳細を見る",
+    coverImage: "/images/projects/tsurimeguri/store-1-gauge-screen.jpg",
+    coverAlt: "Tsurimeguriの公開版の画面（App Store掲載画像より）：ゲージに合わせて魚を引き上げる釣りの画面",
+    appIcon: { src: "/images/projects/tsurimeguri/icon.png", alt: "Tsurimeguriのアプリアイコン" },
+    screenshots: [
+      { src: "/images/projects/tsurimeguri/store-2-catch.jpg", alt: "TsurimeguriのApp Storeスクリーンショット：伝説の魚を釣り上げた画面", source: "App Store" },
+      { src: "/images/projects/tsurimeguri/store-5-dex.jpg", alt: "TsurimeguriのApp Storeスクリーンショット：300種の魚を集める図鑑", source: "App Store" },
+      { src: "/images/projects/tsurimeguri/store-4-map.jpg", alt: "TsurimeguriのApp Storeスクリーンショット：8つの釣り場を選ぶマップ", source: "App Store" },
+      { src: "/images/projects/tsurimeguri/store-3-snow.jpg", alt: "TsurimeguriのApp Storeスクリーンショット：時間帯と天気で変わる釣り場", source: "App Store" },
+    ],
+    status: "App Store公開中",
+    appStore: { url: "https://apps.apple.com/jp/app/id6845424040" },
+    roadmap: {
+      inProgress: ["次のアップデートv1.3（未公開・TestFlightで確認中）：竿の購入と強化、ゲーム内通貨だけで引ける釣具の福引（確率を事前に表示）、エンチャント、ルアー、Game Centerのランキングと実績"],
+      planned: ["v1.3の実機確認とApp Storeへの提出"],
+    },
+    featured: true,
+    filterIds: ["mobile"],
+    filterHints: ["Mobile", "iOS", "iPadOS", "Game"],
+    showcase: { eyebrow: "iOS / iPadOS Game", accent: "from-sky-100/55 via-neutral-100/30 to-transparent", layout: "featured", visual: "orb" },
   },
   {
     title: "Barns",
@@ -442,6 +497,12 @@ export function getProjectsByFilter(filterId: ProjectFilterId) {
 export const featuredProjectItems = projectItems.filter((project) => project.featured && project.showcase);
 export const allWorkProjectItems = projectItems.filter((project) => !project.featured);
 export const featuredProjectSlugs = featuredProjectItems.map((project) => project.slug);
+
+export function isOnAppStore<T extends ProjectItem>(
+  project: T
+): project is T & { appStore: NonNullable<ProjectItem["appStore"]> } {
+  return project.appStore !== undefined;
+}
 
 export function getProjectBySlug(slug: string) {
   return projectItems.find((project) => project.slug === slug) as ProjectItem | undefined;

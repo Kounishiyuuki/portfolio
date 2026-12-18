@@ -20,9 +20,14 @@ const journeyItems = [
     description: "フラー（8/17〜8/21）、アンドパッド（8/24〜9/18）のインターンに参加。",
   },
   {
+    label: "2026年11〜12月",
+    title: "App Storeで2作品を公開",
+    description: "PulseCue（トレーニング記録）とTsurimeguri（釣りゲーム）を個人開発で公開。",
+  },
+  {
     label: "現在",
     title: "MannerPathのリリース準備",
-    description: "iOS・watchOS・APIを横断して開発。PulseCueも継続改善中。",
+    description: "iOS・watchOS・APIを横断して開発。公開済みアプリも改善中。",
   },
 ] as const;
 

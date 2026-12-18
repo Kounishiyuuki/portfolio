@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   motion,
   useMotionTemplate,
@@ -19,25 +19,52 @@ import {
   type IosShowcaseProject,
 } from "@/components/home/ios-showcase-static";
 
-const [firstProject, secondProject] = iosShowcaseProjects;
+// Every timeline below is derived from the project count, so a new showcase entry needs no new numbers.
+// Each project owns an equal slice of the scroll; the phone turns its back to the viewer at every
+// slice boundary, which is where the screen swaps and the copy crossfades.
+export function buildShowcaseTimeline(count: number) {
+  const slice = 1 / count;
+  const boundaries = Array.from({ length: count - 1 }, (_, index) => (index + 1) * slice);
+  const turn: { at: number; degrees: number }[] = [{ at: 0, degrees: -28 }];
 
-// The phone turns its back to the viewer around the midpoint, which is where the screen swaps.
-const turnStops = [0, 0.3, 0.5, 0.7, 1];
-const turnDegrees = [-28, -8, 180, 352, 368];
+  for (let index = 0; index < count; index += 1) {
+    const base = 360 * index;
+    // A slow drift while a project is readable, so the phone never looks frozen.
+    turn.push({ at: (index + 0.3) * slice, degrees: base - 6 });
+    turn.push({ at: (index + 0.7) * slice, degrees: base + 6 });
+    if (index < count - 1) {
+      turn.push({ at: (index + 1) * slice, degrees: base + 180 });
+    }
+  }
+  turn.push({ at: 1, degrees: 360 * (count - 1) + 14 });
+
+  return {
+    boundaries,
+    turnStops: turn.map((point) => point.at),
+    turnDegrees: turn.map((point) => point.degrees),
+    // Copy windows overlap around each boundary so the text crossfades instead of leaving a gap.
+    copyLead: 0.16 * slice,
+    copyTrail: 0.06 * slice,
+    screenSwap: 0.01 * slice,
+  };
+}
+
+type ShowcaseTimeline = ReturnType<typeof buildShowcaseTimeline>;
 
 export function IosShowcaseScroll() {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion || !firstProject || !secondProject) {
+  if (prefersReducedMotion || iosShowcaseProjects.length < 2) {
     return <IosShowcaseStatic />;
   }
 
-  return <AnimatedShowcase first={firstProject} second={secondProject} />;
+  return <AnimatedShowcase projects={iosShowcaseProjects} />;
 }
 
-function AnimatedShowcase({ first, second }: { first: IosShowcaseProject; second: IosShowcaseProject }) {
+function AnimatedShowcase({ projects }: { projects: readonly IosShowcaseProject[] }) {
   const isCompact = useIsCompactViewport();
   const sectionRef = useRef<HTMLElement>(null);
+  const timeline = buildShowcaseTimeline(projects.length);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -49,43 +76,68 @@ function AnimatedShowcase({ first, second }: { first: IosShowcaseProject; second
     <section
       ref={sectionRef}
       aria-labelledby="ios-showcase-title"
-      className="relative h-[190vh] md:h-[230vh]"
+      // The pinned stage stays one screen tall; each project adds its own stretch of scroll.
+      style={{ "--showcase-count": projects.length } as CSSProperties}
+      className="relative h-[calc(100svh+var(--showcase-count)*48svh)] md:h-[calc(100vh+var(--showcase-count)*68vh)]"
     >
       <div className="sticky top-0 flex h-svh flex-col justify-center gap-6 pb-6 pt-[5.5rem] md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:items-center md:gap-10 md:py-0">
         <div className="space-y-6 md:space-y-10">
           <IosShowcaseIntro id="ios-showcase-title" />
-          <div className="relative min-h-[11rem] md:min-h-[14rem]">
-            <ShowcaseStep progress={progress} range={[0.42, 0.53]} direction="out">
-              <IosShowcaseCopy project={first} />
-            </ShowcaseStep>
-            <ShowcaseStep progress={progress} range={[0.47, 0.58]} direction="in">
-              <IosShowcaseCopy project={second} />
-            </ShowcaseStep>
+          <div className="relative min-h-[12.5rem] md:min-h-[15.5rem]">
+            {projects.map((project, index) => (
+              <ShowcaseStep key={project.slug} progress={progress} index={index} timeline={timeline}>
+                <IosShowcaseCopy project={project} />
+              </ShowcaseStep>
+            ))}
           </div>
         </div>
 
         <div className="order-first flex justify-center md:order-none" aria-hidden="true">
-          <PhoneModel progress={progress} compact={isCompact} first={first} second={second} />
+          <PhoneModel progress={progress} compact={isCompact} projects={projects} timeline={timeline} />
         </div>
       </div>
     </section>
   );
 }
 
+// Keyframes for one item that fades in after the boundary before it and out at the boundary after it.
+function stepKeyframes(index: number, timeline: ShowcaseTimeline, lead: number, trail: number) {
+  const input: number[] = [];
+  const visible: number[] = [];
+  const before = timeline.boundaries[index - 1];
+  const after = timeline.boundaries[index];
+
+  if (before !== undefined) {
+    input.push(before - trail, before + lead);
+    visible.push(0, 1);
+  }
+  if (after !== undefined) {
+    input.push(after - lead, after + trail);
+    visible.push(1, 0);
+  }
+  if (input.length === 0) {
+    return { input: [0, 1], visible: [1, 1] };
+  }
+
+  return { input, visible };
+}
+
 function ShowcaseStep({
   progress,
-  range,
-  direction,
+  index,
+  timeline,
   children,
 }: {
   progress: MotionValue<number>;
-  range: [number, number];
-  direction: "in" | "out";
+  index: number;
+  timeline: ShowcaseTimeline;
   children: ReactNode;
 }) {
-  const opacity = useTransform(progress, range, direction === "in" ? [0, 1] : [1, 0]);
-  // The two ranges overlap around the midpoint so the copy crossfades instead of leaving a gap.
-  const y = useTransform(progress, range, direction === "in" ? [12, 0] : [0, -12]);
+  const { input, visible } = stepKeyframes(index, timeline, timeline.copyLead, timeline.copyTrail);
+  const opacity = useTransform(progress, input, visible);
+  // Incoming copy rises into place and outgoing copy lifts away, in both scroll directions.
+  const offsets = visible.map((value, point) => (value === 1 ? 0 : point === 0 ? 12 : -12));
+  const y = useTransform(progress, input, offsets);
   // Hidden copy must not be read out or receive pointer events while it is faded away.
   const visibility = useTransform(opacity, (value) => (value < 0.05 ? "hidden" : "visible"));
   // Blurring the fading copy keeps the brief overlap from reading as doubled text.
@@ -99,26 +151,46 @@ function ShowcaseStep({
   );
 }
 
+function PhoneScreen({
+  progress,
+  index,
+  timeline,
+  project,
+}: {
+  progress: MotionValue<number>;
+  index: number;
+  timeline: ShowcaseTimeline;
+  project: IosShowcaseProject;
+}) {
+  // The swap happens while the back of the phone faces the viewer, so it is never seen.
+  const { input, visible } = stepKeyframes(index, timeline, timeline.screenSwap, timeline.screenSwap);
+  const opacity = useTransform(progress, input, visible);
+
+  return (
+    <motion.div className="absolute inset-0 overflow-hidden rounded-[11%/5%]" style={{ opacity }}>
+      <IosShowcaseScreen project={project} />
+    </motion.div>
+  );
+}
+
 function PhoneModel({
   progress,
   compact,
-  first,
-  second,
+  projects,
+  timeline,
 }: {
   progress: MotionValue<number>;
   compact: boolean;
-  first: IosShowcaseProject;
-  second: IosShowcaseProject;
+  projects: readonly IosShowcaseProject[];
+  timeline: ShowcaseTimeline;
 }) {
   const motionScale = compact ? 0.55 : 1;
-  const rotateY = useTransform(progress, turnStops, turnDegrees);
+  const rotateY = useTransform(progress, timeline.turnStops, timeline.turnDegrees);
   const rotateX = useTransform(progress, [0, 1], [12 * motionScale, -6 * motionScale]);
   const rotateZ = useTransform(progress, [0, 0.5, 1], [-4 * motionScale, 0, 3 * motionScale]);
   const y = useTransform(progress, [0, 1], [70 * motionScale, -50 * motionScale]);
   const x = useTransform(progress, [0, 0.5, 1], [-24 * motionScale, 0, 24 * motionScale]);
   const scale = useTransform(progress, [0, 0.5, 1], [0.88, 1, 0.94]);
-  const firstScreen = useTransform(progress, [0.495, 0.505], [1, 0]);
-  const secondScreen = useTransform(progress, [0.495, 0.505], [0, 1]);
   const shadowSpread = useTransform(progress, [0, 0.5, 1], [0.18, 0.1, 0.16]);
   const shadow = useMotionTemplate`0 40px 80px rgba(0,0,0,${shadowSpread})`;
 
@@ -133,12 +205,9 @@ function PhoneModel({
           className="absolute inset-0 overflow-hidden rounded-[13%/6%] border-[6px] border-neutral-900 bg-neutral-900 [backface-visibility:hidden] [transform:translateZ(calc(var(--phone-depth)/2))]"
           style={{ boxShadow: shadow }}
         >
-          <motion.div className="absolute inset-0 overflow-hidden rounded-[11%/5%]" style={{ opacity: firstScreen }}>
-            <IosShowcaseScreen project={first} />
-          </motion.div>
-          <motion.div className="absolute inset-0 overflow-hidden rounded-[11%/5%]" style={{ opacity: secondScreen }}>
-            <IosShowcaseScreen project={second} />
-          </motion.div>
+          {projects.map((project, index) => (
+            <PhoneScreen key={project.slug} progress={progress} index={index} timeline={timeline} project={project} />
+          ))}
           <div className="absolute left-1/2 top-[1.6%] h-[3.2%] w-[30%] -translate-x-1/2 rounded-full bg-neutral-950" />
         </motion.div>
 

@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { InternalLink } from "@/components/ui/internal-link";
+import { AppStoreBadge } from "@/components/projects/app-store-badge";
 import { ProjectAppIcon } from "@/components/projects/project-app-icon";
+import { ReleaseStatusPill } from "@/components/projects/release-status-pill";
 import type { ProjectItem } from "@/lib/projects-data";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +40,7 @@ export function WorkCard({
   category,
   kind,
   year,
+  status,
   description,
   focus,
   tags,
@@ -47,6 +50,7 @@ export function WorkCard({
   coverImage,
   coverAlt,
   appIcon,
+  appStore,
   featured = false,
   href = "/projects",
   ctaLabel = "制作詳細を見る",
@@ -77,8 +81,9 @@ export function WorkCard({
               featured ? "aspect-[1.22/1] md:aspect-[1.32/1]" : "aspect-[1.12/1]"
             )}
           >
-            <div className="absolute left-4 top-4 z-[2] flex items-center gap-2">
-              {featured ? (
+            <div className="absolute left-4 right-4 top-4 z-[2] flex flex-wrap items-center gap-2">
+              {appStore ? <ReleaseStatusPill /> : null}
+              {featured && !appStore ? (
                 <span className="rounded-pill border border-foreground/12 bg-foreground px-2.5 py-1 text-[10px] font-semibold tracking-[0.05em] text-white shadow-[0_10px_24px_rgba(0,0,0,0.14)]">
                   注目
                 </span>
@@ -93,7 +98,16 @@ export function WorkCard({
             <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(15,22,35,0.08))] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <div className="pointer-events-none absolute inset-x-[16%] top-4 z-[1] h-12 rounded-full bg-white/[0.08] opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100" />
             {coverImage ? (
-              <ProjectCover src={coverImage} alt={coverAlt} accent={featuredAccent} />
+              <>
+                <ProjectCover src={coverImage} alt={coverAlt} accent={featuredAccent} />
+                {appIcon ? (
+                  <ProjectAppIcon
+                    icon={appIcon}
+                    className="absolute bottom-3.5 left-3.5 z-[2] size-12 rounded-[0.8rem]"
+                    sizes="3rem"
+                  />
+                ) : null}
+              </>
             ) : (
               <>
                 <WorkVisual type={visual} />
@@ -117,7 +131,7 @@ export function WorkCard({
               制作の概要
             </p>
             <p className="text-[10px] tracking-[0.08em] text-muted-foreground">
-              {year}
+              {year} / {status}
             </p>
           </div>
 
@@ -157,6 +171,7 @@ export function WorkCard({
               <span className="block text-[10px] tracking-[0.06em] text-muted-foreground">
                 技術と確認先をまとめています
               </span>
+              {appStore ? <AppStoreBadge appName={title} url={appStore.url} size="sm" /> : null}
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                 {githubUrl ? (
                   <Button
