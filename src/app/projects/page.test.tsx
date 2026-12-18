@@ -24,6 +24,12 @@ describe("ProjectsPage", () => {
       "href",
       "/projects/pulsecue-ios"
     );
+    expect(screen.getByRole("heading", { name: "Tsurimeguri（つりめぐり）" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Tsurimeguri（つりめぐり）をApp Storeでダウンロード/ })).toHaveAttribute(
+      "href",
+      "https://apps.apple.com/jp/app/id6845424040"
+    );
+    expect(screen.getAllByText("App Store公開中")).toHaveLength(2);
     expect(screen.getByRole("heading", { name: "Barns" })).toBeInTheDocument();
     expect(screen.getByAltText("Barnsのアプリアイコン")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "WinCook" })).toBeInTheDocument();

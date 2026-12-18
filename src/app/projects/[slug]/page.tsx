@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "@/components/ui/icons";
 import { InternalLink } from "@/components/ui/internal-link";
 import { PageContainer } from "@/components/ui/page-container";
+import { AppStoreBadge } from "@/components/projects/app-store-badge";
 import { ProjectAppIcon } from "@/components/projects/project-app-icon";
+import { ReleaseStatusPill } from "@/components/projects/release-status-pill";
 import {
   featuredProjectItems,
   featuredProjectSlugs,
@@ -55,13 +57,14 @@ export default async function FeaturedProjectDetailPage({ params }: ProjectDetai
           {
             src: project.coverImage,
             alt: project.coverAlt,
-            label: "README image",
+            label: project.appStore ? "App Store" : "README image",
           },
         ]
       : []),
     ...(project.screenshots ?? []).map((image) => ({
-      ...image,
-      label: "Repository asset",
+      src: image.src,
+      alt: image.alt,
+      label: image.source ?? "Repository asset",
     })),
   ];
 
@@ -78,6 +81,14 @@ export default async function FeaturedProjectDetailPage({ params }: ProjectDetai
             </InternalLink>
 
             <div className="space-y-4">
+              {project.coverImage && project.appIcon ? (
+                <ProjectAppIcon
+                  icon={project.appIcon}
+                  priority
+                  className="size-16 rounded-[1.05rem] md:size-[4.5rem] md:rounded-[1.15rem]"
+                  sizes="4.5rem"
+                />
+              ) : null}
               <p className="ui-eyebrow text-muted-foreground">Featured Project</p>
               <h1 className="ui-page-title layout-title-page text-foreground md:text-[clamp(2.35rem,4.6vw,4.65rem)]">
                 {project.title}
@@ -88,18 +99,28 @@ export default async function FeaturedProjectDetailPage({ params }: ProjectDetai
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {[project.category, project.kind, project.year, project.status].map((item) => (
+              {project.appStore ? <ReleaseStatusPill className="py-1.5 text-[11px]" /> : null}
+              {[project.category, project.kind, project.year, ...(project.appStore ? [] : [project.status])].map((item) => (
                 <span key={item} className="ui-chip">
                   {item}
                 </span>
               ))}
             </div>
 
+            {project.appStore ? (
+              <div className="space-y-2">
+                <AppStoreBadge appName={project.title} url={project.appStore.url} />
+                <p className="text-[12px] leading-[1.7] text-muted-foreground">
+                  App Storeから無料でダウンロードできます。
+                </p>
+              </div>
+            ) : null}
+
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {project.githubUrl ? (
                 <Button
                   href={project.githubUrl}
-                  variant="primary"
+                  variant={project.appStore ? "secondary" : "primary"}
                   size="lg"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -186,10 +207,10 @@ export default async function FeaturedProjectDetailPage({ params }: ProjectDetai
             <div className="layout-header space-y-3">
               <p className="ui-eyebrow text-muted-foreground">Project Media</p>
               <h2 className="ui-section-title layout-title-section text-foreground">
-                README やリポジトリにある実画像だけを掲載しています。
+                実際の画面と公開済みの素材だけを掲載しています。
               </h2>
               <p className="ui-copy layout-reading md:text-[14px]">
-                画面の状態を新しく作らず、公開済みの画像から確認できる内容に絞っています。
+                画面の状態を新しく作らず、実アプリの画面、App Storeの掲載画像、公開済みの素材から確認できる内容に絞っています。開発中の画面にはその旨を記載しています。
               </p>
             </div>
 

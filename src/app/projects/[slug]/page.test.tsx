@@ -18,6 +18,7 @@ describe("FeaturedProjectDetailPage", () => {
     expect(generateStaticParams()).toEqual([
       { slug: "mannerpath" },
       { slug: "pulsecue-ios" },
+      { slug: "tsurimeguri" },
       { slug: "barns" },
       { slug: "wincook" },
       { slug: "share-fit" },
@@ -53,7 +54,39 @@ describe("FeaturedProjectDetailPage", () => {
 
     expect(screen.getByRole("heading", { name: "現在取り組んでいること" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "未実装の予定" })).toBeInTheDocument();
-    expect(screen.getByText("写真からの栄養推定（現在はモックの候補フローのみ）")).toBeInTheDocument();
+    expect(
+      screen.getByText("写真からの栄養推定（現在はモックの候補フローのみで、公開版には含めていない）")
+    ).toBeInTheDocument();
+  });
+
+  it("leads released apps with the official App Store badge and their release status", async () => {
+    const page = await FeaturedProjectDetailPage({
+      params: Promise.resolve({ slug: "tsurimeguri" }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Tsurimeguri（つりめぐり）" })).toBeInTheDocument();
+    expect(screen.getByText("App Store公開中")).toBeInTheDocument();
+    const badge = screen.getByRole("link", { name: /Tsurimeguri（つりめぐり）をApp Storeでダウンロード/ });
+    expect(badge).toHaveAttribute("href", "https://apps.apple.com/jp/app/id6845424040");
+    expect(badge).toHaveAttribute("target", "_blank");
+    expect(badge).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByAltText("Tsurimeguriのアプリアイコン")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /GitHub/ })).not.toBeInTheDocument();
+    expect(screen.getAllByText("App Store").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("does not present an unreleased app as downloadable", async () => {
+    const page = await FeaturedProjectDetailPage({
+      params: Promise.resolve({ slug: "mannerpath" }),
+    });
+
+    render(page);
+
+    expect(screen.getAllByText("App Store提出準備中").length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText("App Store公開中")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /App Storeでダウンロード/ })).not.toBeInTheDocument();
   });
 
   it("returns project metadata from the selected project", async () => {

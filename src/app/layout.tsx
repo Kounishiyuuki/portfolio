@@ -19,7 +19,7 @@ const display = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: `${siteConfig.name} | ${siteConfig.role}`,
-  description: `${siteConfig.role} ${siteConfig.name} のポートフォリオです。`,
+  description: `${siteConfig.role} ${siteConfig.name} のポートフォリオです。App Storeで公開中のiOSアプリ（PulseCue、Tsurimeguri）をはじめとする制作物を掲載しています。`,
 };
 
 export const viewport: Viewport = {

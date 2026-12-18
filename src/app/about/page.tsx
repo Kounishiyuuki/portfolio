@@ -72,9 +72,14 @@ const journeyItems = [
     description: "フラー株式会社のサマーインターン（2026年8月17日〜21日）と株式会社アンドパッドの長期インターン（2026年8月24日〜9月18日）に参加し、チームでの開発に触れました。",
   },
   {
+    period: "2026年11〜12月",
+    title: "PulseCueとTsurimeguriをApp Storeで公開",
+    description: "トレーニング記録アプリPulseCue（11月）と釣りゲームTsurimeguri（12月）を個人開発でApp Storeに公開しました。Tsurimeguriは公開後もアップデートを続けています。",
+  },
+  {
     period: "現在",
-    title: "MannerPathの公開準備とPulseCueの継続開発",
-    description: "MannerPathではiOS・Apple WatchとAPI、データ品質を一貫して扱い、PulseCueでは使いやすさと記録・同期基盤を改善しています。",
+    title: "MannerPathの公開準備と公開アプリの改善",
+    description: "MannerPathではiOS・Apple WatchとAPI、データ品質を一貫して扱い、公開に向けた最終確認を進めています。公開済みのアプリも改善を続けています。",
   },
 ] as const;
 

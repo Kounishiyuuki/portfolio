@@ -2,7 +2,9 @@ import Image from "next/image";
 import { ArrowRight } from "@/components/ui/icons";
 import { Card } from "@/components/ui/card";
 import { InternalLink } from "@/components/ui/internal-link";
+import { AppStoreBadge } from "@/components/projects/app-store-badge";
 import { ProjectAppIcon } from "@/components/projects/project-app-icon";
+import { ReleaseStatusPill } from "@/components/projects/release-status-pill";
 import type { ProjectItem } from "@/lib/projects-data";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +36,7 @@ export function ProjectShowcaseCard({
   coverImage,
   coverAlt,
   appIcon,
+  appStore,
   showcase,
   ctaLabel = "制作を見る",
   ctaAriaLabel,
@@ -69,7 +72,8 @@ export function ProjectShowcaseCard({
             mediaClasses[layout]
           )}
         >
-          <div className="absolute left-4 top-4 z-[2] flex items-center gap-2">
+          <div className="absolute left-4 top-4 z-[2] flex flex-wrap items-center gap-2">
+            {appStore ? <ReleaseStatusPill /> : null}
             <span className="rounded-pill border border-white/14 bg-white/88 px-2.5 py-1 text-[10px] font-semibold tracking-[0.04em] text-foreground/76 shadow-[0_10px_24px_rgba(0,0,0,0.08)]">
               {kind}
             </span>
@@ -80,7 +84,16 @@ export function ProjectShowcaseCard({
           <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(6,10,18,0.08))] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <div className="pointer-events-none absolute inset-x-[16%] top-5 z-[1] h-12 rounded-full bg-white/[0.08] opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100" />
           {coverImage ? (
-            <ProjectShowcaseCover src={coverImage} alt={coverAlt} />
+            <>
+              <ProjectShowcaseCover src={coverImage} alt={coverAlt} />
+              {appIcon ? (
+                <ProjectAppIcon
+                  icon={appIcon}
+                  className="absolute bottom-4 left-4 z-[2] size-12 rounded-[0.8rem] md:size-14 md:rounded-[0.95rem]"
+                  sizes="3.5rem"
+                />
+              ) : null}
+            </>
           ) : (
             <>
               <ProjectVisual type={visual} />
@@ -149,6 +162,9 @@ export function ProjectShowcaseCard({
                 {focus}
               </p>
             </div>
+            {appStore ? (
+              <AppStoreBadge appName={title} url={appStore.url} size="sm" className="mt-1" />
+            ) : null}
           </div>
         </div>
       </Card>

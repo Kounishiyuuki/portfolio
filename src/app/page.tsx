@@ -9,6 +9,7 @@ import { PageContainer } from "@/components/ui/page-container";
 import { SectionContainer } from "@/components/ui/section-container";
 import { InternalLink } from "@/components/ui/internal-link";
 import { plainMailtoHref } from "@/lib/contact-data";
+import { getFeaturedLayoutClasses } from "@/lib/featured-layout";
 import { featuredProjectItems } from "@/lib/projects-data";
 import { siteConfig } from "@/lib/site-config";
 
@@ -43,15 +44,7 @@ const heroTechGroups = [
   },
 ] as const;
 
-const featuredProjectLayoutClasses = [
-  "lg:col-span-7 xl:col-span-7",
-  "lg:col-span-5 xl:col-span-5",
-  "lg:col-span-5 xl:col-span-5",
-  "lg:col-span-7 xl:col-span-7",
-  "lg:col-span-4 xl:col-span-4",
-  "lg:col-span-4 xl:col-span-4",
-  "lg:col-span-4 xl:col-span-4",
-] as const;
+const featuredProjectLayoutClasses = getFeaturedLayoutClasses(featuredProjectItems.length);
 
 export default function HomePage() {
   return (
@@ -160,7 +153,7 @@ function HeroSection() {
                 <h1 className="ui-display-title max-w-[15ch] text-foreground sm:max-w-[17ch] lg:max-w-[14.5ch]">
                   学生制作と<span className="text-foreground">実装</span>のポートフォリオ
                 </h1>
-                <p className="ui-copy max-w-[37rem]">iOS・watchOSアプリを中心に、使いやすさとデータの信頼性を考えながら、公開準備まで一貫して取り組んでいます。</p>
+                <p className="ui-copy max-w-[37rem]">iOS・watchOSアプリを中心に、使いやすさとデータの信頼性を考えながら、企画からApp Storeでの公開まで一貫して取り組んでいます。個人開発のPulseCueとTsurimeguriはApp Storeで公開中です。</p>
                 <div className="max-w-[43rem] rounded-[1.3rem] border border-white/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(246,246,247,0.5))] p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.06)] md:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <p className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground/88">
